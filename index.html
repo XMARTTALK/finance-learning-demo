@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Try a sample finance learning platform. No payments, accounts or personal data."><title>Finance Learning Platform | Portfolio Demo</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ec;color:#1d2d24;font:16px/1.6 system-ui,sans-serif}main,header,footer{max-width:1080px;margin:auto;padding:0 22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:23px;font-weight:750}.badge{display:inline-block;background:#dfe9d0;border-radius:99px;padding:3px 10px;font-size:.78rem;letter-spacing:.05em}.hero{background:#142a21;color:#f5f5e8;padding:clamp(1.5rem,6vw,4rem);border-radius:24px}.hero p{max-width:54ch;color:#dbe7d5}.hero h1{font:normal clamp(2.5rem,7vw,5rem)/.98 Georgia,serif;letter-spacing:-.045em;margin:.3em 0}.hero .badge{color:#11291b;background:#d5ed9d}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0;list-style:none;margin:20px 0}.steps li{border:1px solid #ccd1c6;border-radius:12px;padding:10px 12px}.steps .current{background:#dbeaaf;border-color:#6b8247;font-weight:700}.panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin:20px 0}.card{background:#fff;border:1px solid #d8ddd3;border-radius:18px;padding:clamp(1rem,3vw,2rem);min-width:0}h2,h3,p{margin-top:0}h2{font-size:1.45rem;line-height:1.3}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{background:#224936;color:#fff;border:2px solid transparent;border-radius:9px;padding:.65em .95em;font:inherit;font-weight:680;cursor:pointer}.secondary{border-color:#b9c9bd;background:#fff;color:#234a36}button:hover{filter:brightness(.92)}button:focus-visible{outline:3px solid #ae5c24;outline-offset:3px}button:disabled{cursor:not-allowed;background:#e5e8e2;color:#48584c}.muted{color:#516257;font-size:.92rem}.amount{font-size:2rem;font-weight:750}progress{accent-color:#315a41;width:100%;height:1.15rem}dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 16px}dd{margin:0;font-weight:700}.lessonbar button{margin:0 0 8px}.certificate{border:2px solid #a3b977;padding:20px;text-align:center;background:#f8faed}.status{min-height:1.6em;font-weight:650}footer{color:#516257;padding-bottom:22px}@media(max-width:650px){.panel{grid-template-columns:1fr}.steps{gap:5px}.steps li{font-size:.83rem;padding:7px}.hero{border-radius:16px}}@media print{header,.hero,.steps,aside,footer,.actions,.status{display:none!important}.panel{display:block}main{padding:0}.card{border:0}}
+</style></head><body>
+<header><span>GODSWILL PETER · PORTFOLIO</span><span class="badge">Sample data only</span></header>
+<main><section class="hero"><span class="badge">Interactive product walkthrough</span><h1>Finance Learning<br>Platform</h1><p>Try the learner journey from a simulated checkout to a completion certificate. No sign-up, real payments, or personal information.</p></section>
+<ol class="steps" aria-label="Demo stages"><li id="step-0">01 · Checkout</li><li id="step-1">02 · Learn</li><li id="step-2">03 · Certificate</li></ol>
+<div class="panel"><section class="card" aria-labelledby="view-title"><div id="view"></div><p class="status" id="status" role="status"></p></section>
+<aside class="card"><h2>Demo dashboard</h2><dl><dt>Learner</dt><dd>Jordan Example</dd><dt>Enrollment</dt><dd id="enrollment">Not started</dd><dt>Lessons finished</dt><dd id="count">0 / 3</dd></dl><label for="progress">Course progress</label><progress id="progress" value="0" max="3"></progress><p class="muted">This dashboard shows only your demo session. No other learners or account records are connected.</p><button type="button" class="secondary" data-action="reset">Reset demo</button></aside></div></main>
+<footer>Independent portfolio recreation by Godswill Peter. No client code, materials, accounts, or records are included. Educational examples only.</footer>
+<script>
+'use strict';
+const lessons=[
+ {title:'Make a simple budget',text:'Start with a list of what comes in and what goes out. In this example, Jordan earns $2,000 and sets aside $1,500 for bills and essentials, leaving $500 to plan for savings and flexible spending.'},
+ {title:'Plan for surprise costs',text:'Some expenses arrive at irregular intervals. If an example bill is $120 every three months, setting aside $40 per month would cover it. A separate buffer can help when costs are unexpected.'},
+ {title:'Build a weekly money habit',text:'Pick a regular time to compare your spending with your plan. Use the difference to adjust next week’s budget rather than assuming every week will look the same.'}
+];
+const view=document.querySelector('#view'), status=document.querySelector('#status');
+let state={enrolled:false,discount:false,index:0,done:[]};
+function stage(){return !state.enrolled?0:state.done.length===lessons.length?2:1}
+function render(){
+ const st=stage();
+ for(let j=0;j<3;j++){const li=document.querySelector('#step-'+j);li.classList.toggle('current',j===st);if(j===st)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')}
+ document.querySelector('#count').textContent=state.done.length+' / '+lessons.length;
+ document.querySelector('#progress').value=state.done.length;
+ document.querySelector('#enrollment').textContent=['Not started','Enrolled','Completed'][st];
+ if(st===0)view.innerHTML='<h2 id="view-title" tabindex="-1">Personal Finance Basics</h2><p>Three short lessons with a sample certificate.</p><dl><dt>Example course fee</dt><dd>$49.00</dd><dt>Demo referral discount</dt><dd>'+ (state.discount?'−$9.80':'$0.00') +'</dd></dl><p class="amount">'+(state.discount?'$39.20':'$49.00')+'</p><div class="actions"><button data-action="enroll">Simulate payment</button><button class="secondary" data-action="discount" aria-pressed="'+state.discount+'">'+(state.discount?'Remove sample discount':'Try sample referral discount')+'</button></div><p class="muted">No card details are requested. No money moves.</p>';
+ else if(st===1){const lesson=lessons[state.index];view.innerHTML='<h2 id="view-title" tabindex="-1">'+lesson.title+'</h2><div class="lessonbar" aria-label="Choose lesson">'+lessons.map((_,j)=>'<button class="secondary" data-action="lesson" data-lesson="'+j+'" aria-pressed="'+(j===state.index)+'">Lesson '+(j+1)+(state.done.includes(j)?' ✓':'')+'</button>').join(' ')+'</div><p>'+lesson.text+'</p><div class="actions"><button data-action="finish" '+(state.done.includes(state.index)?'disabled':'')+'>'+(state.done.includes(state.index)?'Lesson completed':'Mark lesson complete')+'</button></div>'}
+ else view.innerHTML='<div class="certificate"><p class="badge">Sample · Not an official credential</p><h2 id="view-title" tabindex="-1">Certificate of Completion</h2><p>Presented to <strong>Jordan Example</strong></p><p>for completing all three lessons in <strong>Personal Finance Basics</strong>.</p></div><div class="actions" style="margin-top:14px"><button data-action="print">Print sample certificate</button></div>';
+}
+document.addEventListener('click',function(e){
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const a=b.dataset.action;let msg='';
+ if(a==='print'){window.print();return}
+ if(a==='discount'&&!state.enrolled){state.discount=!state.discount;msg=state.discount?'Sample referral discount applied.':'Sample discount removed.'}
+ if(a==='enroll'&&!state.enrolled){state.enrolled=true;msg='Simulated payment successful. Lessons unlocked.'}
+ if(a==='lesson'&&stage()===1){state.index=Number(b.dataset.lesson);msg='Showing lesson '+(state.index+1)+'.'}
+ if(a==='finish'&&stage()===1&&!state.done.includes(state.index)){state.done.push(state.index);const n=lessons.findIndex((_,j)=>!state.done.includes(j));if(n>=0)state.index=n;msg=n<0?'All lessons complete. Your sample certificate is ready.':'Lesson complete. Next unfinished lesson loaded.'}
+ if(a==='reset'){state={enrolled:false,discount:false,index:0,done:[]};msg='Demo reset.'}
+ if(msg){render();status.textContent=msg;document.getElementById('view-title').focus()}
+});
+render();
+</script></body></html>
